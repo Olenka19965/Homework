@@ -1,34 +1,36 @@
 package com.example.client_bank.service;
 
-import com.example.client_bank.dao.AccountDaoImpl;
 import com.example.client_bank.model.Account;
+import com.example.client_bank.repository.AccountRepository;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
 import java.util.NoSuchElementException;
 
 @Service
-public class AccountServiceImpl implements AccountService{
-    private final AccountDaoImpl accountDao;
+public class AccountServiceImpl implements AccountService {
 
-    public AccountServiceImpl(AccountDaoImpl accountDao) {
-        this.accountDao = accountDao;
+    private final AccountRepository accountRepository;
+
+    public AccountServiceImpl(AccountRepository accountRepository) {
+        this.accountRepository = accountRepository;
     }
 
     @Override
     public Account getAccountById(Long id) {
-        return accountDao.getOne(id);
+        return accountRepository.findById(id)
+                .orElseThrow(() -> new NoSuchElementException("Account not found with id " + id));
     }
 
     @Override
     public Account getAccountByNumber(String number) {
-        return accountDao.findByNumber(number)
+        return accountRepository.findByNumber(number)
                 .orElseThrow(() -> new NoSuchElementException("Account not found with number " + number));
     }
 
     @Override
     public List<Account> getAllAccounts() {
-        return accountDao.findAll();
+        return accountRepository.findAll();
     }
 
     @Override
@@ -36,7 +38,7 @@ public class AccountServiceImpl implements AccountService{
         if (amount <= 0) throw new IllegalArgumentException("Amount must be positive");
         Account account = getAccountByNumber(number);
         account.setBalance(account.getBalance() + amount);
-        return accountDao.save(account);
+        return accountRepository.save(account);
     }
 
     @Override
@@ -47,7 +49,7 @@ public class AccountServiceImpl implements AccountService{
             throw new IllegalStateException("Insufficient funds");
         }
         account.setBalance(account.getBalance() - amount);
-        return accountDao.save(account);
+        return accountRepository.save(account);
     }
 
     @Override
@@ -60,7 +62,7 @@ public class AccountServiceImpl implements AccountService{
         }
         from.setBalance(from.getBalance() - amount);
         to.setBalance(to.getBalance() + amount);
-        accountDao.save(from);
-        accountDao.save(to);
+        accountRepository.save(from);
+        accountRepository.save(to);
     }
 }

@@ -22,5 +22,4 @@ public class Account extends AbstractEntity {
     @ToString.Exclude
     @EqualsAndHashCode.Exclude
     private Customer customer;
-
 }
